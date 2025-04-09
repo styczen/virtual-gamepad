@@ -7,69 +7,73 @@ function setupJoystick(containerId, stickName) {
     const centerY = container.clientHeight / 2;
     const maxDist = container.clientWidth / 2 - stick.clientWidth / 2;
 
-    let dragging = false;
+    let pointerId = null;
     let normX = 0;
     let normY = 0;
     let intervalId = null;
 
-    const startDrag = (e) => {
-        dragging = true;
-        moveStick(e);
-        intervalId = setInterval(() => {
-            if (dragging) {
-                emitJoystickData();
-            }
-        }, 33); // ~30 updates per second
-    };
-
-    const stopDrag = () => {
-        dragging = false;
-        clearInterval(intervalId);
-        intervalId = null;
-        normX = 0;
-        normY = 0;
-        stick.style.left = `${centerX - stick.clientWidth / 2}px`;
-        stick.style.top = `${centerY - stick.clientHeight / 2}px`;
-        emitJoystickData();
+    const getEventPosition = (e) => {
+        const rect = container.getBoundingClientRect();
+        return {
+            x: e.clientX - rect.left - centerX,
+            y: e.clientY - rect.top - centerY,
+        };
     };
 
     const moveStick = (e) => {
-        if (!dragging) return;
+        if (e.pointerId !== pointerId) return;
 
-        const rect = container.getBoundingClientRect();
-        const x = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left - centerX;
-        const y = (e.touches ? e.touches[0].clientY : e.clientY) - rect.top - centerY;
-
+        const { x, y } = getEventPosition(e);
         const dist = Math.min(Math.sqrt(x * x + y * y), maxDist);
         const angle = Math.atan2(y, x);
 
         const offsetX = dist * Math.cos(angle);
         const offsetY = dist * Math.sin(angle);
 
-        const logicalX = offsetX / maxDist;
-        const logicalY = -offsetY / maxDist;
-        normX = +logicalX.toFixed(2);
-        normY = +logicalY.toFixed(2);
+        normX = +(offsetX / maxDist).toFixed(2);
+        normY = +(-offsetY / maxDist).toFixed(2); // invert Y for up = positive
 
         stick.style.left = `${centerX + offsetX - stick.clientWidth / 2}px`;
         stick.style.top = `${centerY + offsetY - stick.clientHeight / 2}px`;
     };
 
-    const emitJoystickData = () => {
+    const sendData = () => {
         socket.emit('joystick_move', {
             stick: stickName,
             x: normX,
-            y: normY
+            y: normY,
         });
     };
 
-    container.addEventListener('mousedown', startDrag);
-    container.addEventListener('mousemove', moveStick);
-    document.addEventListener('mouseup', stopDrag);
+    const startDrag = (e) => {
+        if (pointerId !== null) return; // already active
 
-    container.addEventListener('touchstart', startDrag);
-    container.addEventListener('touchmove', moveStick);
-    document.addEventListener('touchend', stopDrag);
+        pointerId = e.pointerId;
+        stick.setPointerCapture(pointerId);
+        moveStick(e);
+
+        intervalId = setInterval(sendData, 33);
+    };
+
+    const endDrag = (e) => {
+        if (e.pointerId !== pointerId) return;
+
+        clearInterval(intervalId);
+        intervalId = null;
+        pointerId = null;
+
+        normX = 0;
+        normY = 0;
+        stick.style.left = `${centerX - stick.clientWidth / 2}px`;
+        stick.style.top = `${centerY - stick.clientHeight / 2}px`;
+
+        sendData();
+    };
+
+    stick.addEventListener('pointerdown', startDrag);
+    stick.addEventListener('pointermove', moveStick);
+    stick.addEventListener('pointerup', endDrag);
+    stick.addEventListener('pointercancel', endDrag);
 }
 
 setupJoystick('left-stick', 'left');
