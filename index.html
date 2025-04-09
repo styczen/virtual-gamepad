@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>WebSocket Gamepad</title>
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+  <style>
+    body {
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 25%;
+      height: 100vh;
+      background: #222;
+    }
+    .joystick-container {
+      position: relative;
+      width: 200px;
+      height: 200px;
+      margin: 20px;
+      background: #444;
+      border-radius: 50%;
+      touch-action: none;
+    }
+    .stick {
+      position: absolute;
+      width: 60px;
+      height: 60px;
+      background: #999;
+      border-radius: 50%;
+      top: 70px;
+      left: 70px;
+      touch-action: none;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="joystick-container" id="left-stick">
+    <div class="stick"></div>
+  </div>
+  <div class="joystick-container" id="right-stick">
+    <div class="stick"></div>
+  </div>
+
+  <script src="/static/joystick_ws.js"></script>
+</body>
+</html>
+
