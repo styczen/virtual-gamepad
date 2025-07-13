@@ -1,3 +1,4 @@
+import argparse
 from pathlib import Path
 import typing as t
 
@@ -49,9 +50,32 @@ def handle_joystick(data: dict) -> None:
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(
+        description="Virtual Gamepad Server",
+        formatter_class=argparse.ArgumentDefaultsHelpFormatter,
+    )
+    parser.add_argument(
+        "--host",
+        type=str,
+        required=False,
+        default="0.0.0.0",
+        help="Host address to bind the server",
+    )
+    parser.add_argument(
+        "--port",
+        type=int,
+        required=False,
+        default=9000,
+        help="Port to run the server on",
+    )
+    args, _ = parser.parse_known_args()
+    host: str = args.host
+    port: int = args.port
+
     rclpy.init()
-    node = rclpy.create_node("gamepad")
+    node = rclpy.create_node("virtual_gamepad")
     twist_pub = node.create_publisher(Twist, "cmd_vel", 10)
-    socketio.run(app, host="0.0.0.0", port=5000)
+    node.get_logger().info(f"Starting server on {host}:{port}")
+    socketio.run(app, host, port)
     if rclpy.ok():
         rclpy.shutdown()

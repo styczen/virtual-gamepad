@@ -33,8 +33,8 @@ function setupJoystick(containerId, stickName) {
         normX = +(offsetX / maxDist).toFixed(2);
         normY = +(-offsetY / maxDist).toFixed(2); // invert Y for up = positive
 
-        stick.style.left = `${centerX + offsetX - stick.clientWidth / 2}px`;
-        stick.style.top = `${centerY + offsetY - stick.clientHeight / 2}px`;
+        stick.style.left = `${centerX + offsetX}px`;
+        stick.style.top = `${centerY + offsetY}px`;
     };
 
     const sendData = () => {
@@ -64,8 +64,9 @@ function setupJoystick(containerId, stickName) {
 
         normX = 0;
         normY = 0;
-        stick.style.left = `${centerX - stick.clientWidth / 2}px`;
-        stick.style.top = `${centerY - stick.clientHeight / 2}px`;
+        stick.style.left = ``;
+        stick.style.top = ``;
+        stick.style.transform = ``;
 
         sendData();
     };
@@ -78,4 +79,3 @@ function setupJoystick(containerId, stickName) {
 
 setupJoystick('left-stick', 'left');
 setupJoystick('right-stick', 'right');
-
