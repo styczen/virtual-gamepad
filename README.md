@@ -10,6 +10,8 @@ Run the server:
 python3 gamepad_server.py
 ```
 
+Open the browser and navigate to `http://localhost:9000` to access the gamepad interface. 
+
 Check help for available commands:
 ```bash
 python3 gamepad_server.py --help
