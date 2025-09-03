@@ -176,6 +176,66 @@
       background: linear-gradient(145deg, #2a2a2a, #4a4a4a);
       box-shadow: inset 0 2px 4px rgba(0,0,0,0.5);
     }
+
+    .triggers {
+      position: absolute;
+      top: -60px;
+      width: 70%;
+      display: flex;
+      justify-content: space-between;
+      gap: 40px;
+    }
+
+    .trigger {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #ddd;
+      font-weight: bold;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.6);
+    }
+
+    .trigger label {
+      width: 28px;
+      text-align: right;
+    }
+
+    .trigger-slider {
+      width: 220px;
+      appearance: none;
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #2563eb, #16a34a);
+      outline: none;
+      box-shadow: inset 0 1px 2px rgba(0,0,0,0.5);
+    }
+
+    .trigger-slider::-webkit-slider-thumb {
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #eee;
+      border: 2px solid #1a1a1a;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.5);
+      cursor: pointer;
+    }
+    .trigger-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #eee;
+      border: 2px solid #1a1a1a;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.5);
+      cursor: pointer;
+    }
+
+    .trigger-value {
+      width: 42px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      color: #bbb;
+    }
   </style>
 </head>
 <body>
@@ -183,13 +243,26 @@
     <!-- Left shoulder buttons -->
     <div class="shoulder-buttons shoulder-left">
       <button class="shoulder-btn" data-button="L1">L1</button>
-      <button class="shoulder-btn" data-button="L2">L2</button>
+      <!-- <button class="shoulder-btn" data-button="L2">L2</button> -->
     </div>
     
     <!-- Right shoulder buttons -->
     <div class="shoulder-buttons shoulder-right">
       <button class="shoulder-btn" data-button="R1">R1</button>
-      <button class="shoulder-btn" data-button="R2">R2</button>
+      <!-- <button class="shoulder-btn" data-button="R2">R2</button> -->
+    </div>
+
+    <div class="triggers">
+      <div class="trigger trigger-left">
+        <label for="trigger-left">L2</label>
+        <input id="trigger-left" class="trigger-slider" type="range" min="0" max="100" value="0" step="1" data-trigger="left" />
+        <span class="trigger-value" id="trigger-left-value">0%</span>
+      </div>
+      <div class="trigger trigger-right">
+        <label for="trigger-right">R2</label>
+        <input id="trigger-right" class="trigger-slider" type="range" min="0" max="100" value="0" step="1" data-trigger="right" />
+        <span class="trigger-value" id="trigger-right-value">0%</span>
+      </div>
     </div>
     
     <!-- Left joystick -->
